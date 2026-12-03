@@ -24,7 +24,8 @@ object MavenConfig {
     /**
      * Determine version based on Git ref type and branch
      * - Tag (v*) → Release version (e.g., 1.0.0)
-     * - publish branch → Snapshot version (e.g., 1.1.0-SNAPSHOT)
+     * - publish branch → Snapshot version (e.g., 1.1.0-SNAPSHOT), published only when the
+     *   workflow is run manually on publish
      * - Other → Local development version
      */
     private fun determineVersion(): Version {
