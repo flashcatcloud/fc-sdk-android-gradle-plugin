@@ -3,9 +3,10 @@ name: Publish Plugin
 on:
   push:
     tags:
-      - "v*" # 正式版发布: v1.0.0, v1.1.0, etc.
-    branches:
-      - publish # Snapshot 发布
+      - "v*" # Release: v1.0.0, v1.1.0, etc.
+  # Snapshots are published on demand: run this workflow from the Actions page on the
+  # publish branch. Merging into publish no longer publishes anything.
+  workflow_dispatch:
 
 jobs:
   publish:
@@ -50,6 +51,12 @@ jobs:
       - name: Determine version type
         id: version
         run: |
+          # MavenConfig.kt only treats the publish branch as a snapshot; any other branch
+          # would build a release version, so a manual run is limited to publish or a tag.
+          if [[ "$GITHUB_REF" != refs/tags/* && "$GITHUB_REF_NAME" != "publish" ]]; then
+            echo "::error::Run this workflow from the publish branch (snapshot) or a v* tag (release), not '$GITHUB_REF_NAME'."
+            exit 1
+          fi
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then
             {
               echo "type=release"
