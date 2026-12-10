@@ -9,11 +9,9 @@ package com.datadog.gradle.plugin.internal.variant
 import com.android.build.api.artifact.SingleArtifact
 import com.android.build.api.variant.ApplicationVariant
 import com.android.build.api.variant.VariantOutput
-import com.android.build.gradle.tasks.ExternalNativeBuildTask
 import com.datadog.gradle.plugin.GenerateBuildIdTask
 import com.datadog.gradle.plugin.MappingFileUploadTask
 import com.datadog.gradle.plugin.NdkSymbolFileUploadTask
-import com.datadog.gradle.plugin.internal.getSearchObjDirs
 import org.gradle.api.Project
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.Directory
@@ -72,11 +70,10 @@ internal class NewApiAppVariant(
     }
 
     override fun bindWith(ndkUploadTask: NdkSymbolFileUploadTask) {
-        target.tasks.withType(ExternalNativeBuildTask::class.java).forEach {
-            val searchFiles = it.getSearchObjDirs(providerFactory)
-            ndkUploadTask.searchDirectories.from(searchFiles)
-            ndkUploadTask.dependsOn(it)
-        }
+        // All the native libraries packaged into this variant only (built by the app, prebuilt and coming from
+        // dependencies), not stripped yet. Libraries which are already stripped are skipped by the task.
+        // The artifact also brings the dependency on the tasks producing it.
+        ndkUploadTask.searchDirectories.from(variant.artifacts.get(SingleArtifact.MERGED_NATIVE_LIBS))
     }
 
     override fun bindWith(mappingFileUploadTask: MappingFileUploadTask) {

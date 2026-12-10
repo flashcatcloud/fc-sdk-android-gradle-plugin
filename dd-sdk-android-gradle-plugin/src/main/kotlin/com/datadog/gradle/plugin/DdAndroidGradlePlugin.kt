@@ -59,12 +59,14 @@ class DdAndroidGradlePlugin @Inject constructor(
             ) {
                 val androidComponentsExtension = target.androidApplicationComponentExtension ?: return@withPlugin
                 androidComponentsExtension.onVariants { variant ->
-                    configureTasksForVariant(
-                        target,
-                        extension,
-                        AppVariant.create(variant, target),
-                        apiKey
-                    )
+                    if (extension.enabled) {
+                        configureTasksForVariant(
+                            target,
+                            extension,
+                            AppVariant.create(variant, target),
+                            apiKey
+                        )
+                    }
                 }
             } else {
                 val androidExtension = target.androidApplicationExtension ?: return@withPlugin
