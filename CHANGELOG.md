@@ -1,3 +1,10 @@
+# Unreleased
+
+### Fixes
+
+- [FIX] Keep the API key out of Gradle task inputs. It was declared as an input of the upload tasks, so its value was stored in the task execution history under `.gradle/` and listed among the task inputs of build scans. The key is still read from the same places with the same precedence (Gradle property, then environment variable, then `flashcat-ci.json`).
+- [FIX] Upgrade OkHttp, used to upload mapping and NDK symbol files, from 4.12.0 to 4.12.1, which rejects known compromised TLS certificates.
+
 # 1.2.0 / 2026-06-10 (Flashcat Release)
 
 ### New Features

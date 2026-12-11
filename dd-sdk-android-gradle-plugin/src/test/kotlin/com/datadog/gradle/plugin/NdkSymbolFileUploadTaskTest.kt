@@ -135,6 +135,17 @@ internal class NdkSymbolFileUploadTaskTest {
     }
 
     @Test
+    fun `M not expose API key as task input W configureWith()`() {
+        // When
+        val inputProperties = testedTask.inputs.properties
+
+        // Then
+        assertThat(inputProperties).doesNotContainKey("apiKey")
+        assertThat(inputProperties.values.map { it.toString() }).noneMatch { it.contains(fakeApiKey.value) }
+        assertThat(inputProperties).containsEntry("apiKeySource", fakeApiKey.source)
+    }
+
+    @Test
     fun `M upload file W applyTask()`() {
         // Given
         val fakeRepositoryFile = File(tempDir, fakeRepositoryFileName)
