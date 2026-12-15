@@ -7,6 +7,9 @@
 package com.datadog.gradle.plugin.internal
 
 internal data class ApiKey(val value: String, val source: ApiKeySource) {
+
+    override fun toString(): String = "ApiKey(value=${if (value.isEmpty()) "" else "***"}, source=$source)"
+
     companion object {
         val NONE = ApiKey("", ApiKeySource.NONE)
     }

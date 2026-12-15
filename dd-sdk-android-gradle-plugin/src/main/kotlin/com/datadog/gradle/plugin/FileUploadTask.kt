@@ -45,8 +45,11 @@ abstract class FileUploadTask @Inject constructor(
 
     /**
      * The API key to use for uploading.
+     *
+     * It is intentionally not declared as an input: input values are persisted
+     * by Gradle in the task execution history and reported in build scans.
      */
-    @get:Input
+    @get:Internal
     var apiKey: String = ""
 
     private val disableGzipOption: Provider<String> =
