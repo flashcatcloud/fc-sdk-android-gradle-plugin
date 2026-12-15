@@ -4,6 +4,11 @@
 
 - [FIX] Keep the API key out of Gradle task inputs. It was declared as an input of the upload tasks, so its value was stored in the task execution history under `.gradle/` and listed among the task inputs of build scans. The key is still read from the same places with the same precedence (Gradle property, then environment variable, then `flashcat-ci.json`).
 - [FIX] Upgrade OkHttp, used to upload mapping and NDK symbol files, from 4.12.0 to 4.12.1, which rejects known compromised TLS certificates.
+- [FIX] With AGP 8.4 and newer, upload only the NDK symbol files of the native libraries packaged into the variant being built (including prebuilt libraries and those coming from dependencies). Previously the upload task of every variant collected the native build outputs of all variants, so symbol files of other variants or ABIs could be uploaded under the wrong build ID.
+- [FIX] Skip native libraries that have no symbols (already stripped, typically prebuilt or third-party libraries) instead of uploading them, and warn when every library found is stripped.
+- [FIX] Use the `versionName` set in the plugin extension for NDK symbol file uploads, as mapping file uploads already did. Previously the NDK upload always used the variant's version name, so crashes could not be symbolicated when the two differed.
+- [FIX] Do not register any upload or build ID task when the plugin is disabled with `enabled = false` (AGP 8.4 and newer).
+- [FIX] Raise the read timeout of uploads from OkHttp's default 10 seconds to 120 seconds, in line with the connect and write timeouts. Large symbol or mapping files could fail with a timeout while the server was still processing them.
 
 # 1.2.0 / 2026-06-10 (Flashcat Release)
 
