@@ -13,6 +13,8 @@ import com.android.build.api.variant.ExternalNativeBuild
 import com.android.build.api.variant.SourceDirectories
 import com.android.build.api.variant.Sources
 import com.android.build.api.variant.VariantOutput
+import com.datadog.gradle.plugin.NdkSymbolFileUploadTask
+import com.datadog.gradle.plugin.RepositoryDetector
 import com.datadog.gradle.plugin.utils.forge.Configurator
 import fr.xgouchet.elmyr.Forge
 import fr.xgouchet.elmyr.annotation.AdvancedForgery
@@ -319,6 +321,30 @@ internal class NewApiAppVariantTest {
 
         // Then
         assertThat(mappingFile.get().asFile).isEqualTo(fakeMappingFile)
+    }
+
+    @Test
+    fun `M search only variant merged native libs W bindWith() { ndk upload task }`(
+        @TempDir tempDir: File
+    ) {
+        // Given
+        val fakeMergedNativeLibsDir = File(tempDir, "merged_native_libs")
+        val mockArtifacts = mock<Artifacts>()
+        whenever(
+            mockArtifacts.get(SingleArtifact.MERGED_NATIVE_LIBS)
+        ) doReturn fakeProject.provider { fakeMergedNativeLibsDir.asDirectory() }
+        whenever(mockAndroidVariant.artifacts) doReturn mockArtifacts
+        val ndkUploadTask = fakeProject.tasks.create(
+            "ndkUploadTask",
+            NdkSymbolFileUploadTask::class.java,
+            mock<RepositoryDetector>()
+        )
+
+        // When
+        testedAppVariant.bindWith(ndkUploadTask)
+
+        // Then
+        assertThat(ndkUploadTask.searchDirectories.files).containsExactly(fakeMergedNativeLibsDir)
     }
 
     @RepeatedTest(4)

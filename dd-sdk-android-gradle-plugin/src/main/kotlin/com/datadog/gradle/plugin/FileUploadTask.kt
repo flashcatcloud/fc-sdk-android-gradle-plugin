@@ -235,7 +235,11 @@ abstract class FileUploadTask @Inject constructor(
         site = extensionConfiguration.site ?: ""
         sourcemapEndpoint = extensionConfiguration.sourcemapEndpoint ?: ""
 
-        versionName.set(variant.versionName)
+        if (extensionConfiguration.versionName != null) {
+            versionName.set(extensionConfiguration.versionName)
+        } else {
+            versionName.set(variant.versionName)
+        }
         versionCode.set(variant.versionCode)
 
         if (extensionConfiguration.serviceName != null) {
